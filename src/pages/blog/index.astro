@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, tagSlug } from '../../lib/posts';
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+<Base title="Writing" description="What I learn as an ML practitioner: ideas, experiments and lessons from building models." current="blog">
+  <section class="band top">
+    <div class="wrap">
+      <h1>Writing</h1>
+      <p class="intro">I write about what I learn as an ML practitioner: ideas worth sharing, experiments that did and didn't work, and lessons from building models that ship.</p>
+      {tags.length > 0 && (
+        <ul class="tags">{tags.map((t) => <li><a href={`/tags/${tagSlug(t)}/`}>{t}</a></li>)}</ul>
+      )}
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap"><PostList posts={posts} /></div>
+  </section>
+</Base>
+
+<style>
+  .top { padding-bottom: 36px; }
+  h1 { font-size: clamp(44px, 6vw, 76px); }
+  .intro { font-size: 21px; color: var(--muted); max-width: 46ch; margin: 18px 0 24px; }
+</style>

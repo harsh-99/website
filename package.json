@@ -1,0 +1,20 @@
+{
+  "name": "harsh-site",
+  "version": "1.0.0",
+  "description": "Personal website and blog of Harsh Maheshwari",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "new": "node scripts/new-post.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^5.18.2",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "private": true,
+  "type": "module"
+}

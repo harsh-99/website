@@ -1,0 +1,145 @@
+---
+import { site } from '../site.config';
+---
+<section class="hero band">
+  <div class="wrap grid">
+    <div class="copy">
+      <p class="hi">Hi, I'm</p>
+      <h1>{site.name}</h1>
+      <p class="role">{site.role} in {site.location}.</p>
+      <p class="lede">{site.tagline}</p>
+      <div class="cta">
+        <a class="btn solid" href="/blog/">Read the blog <span aria-hidden="true">→</span></a>
+        <a class="btn" href="#about">About me</a>
+      </div>
+    </div>
+    <figure class="art">
+      <canvas id="quant" aria-label="Animated picture of model weights: on the left they float freely at full precision, on the right they snap onto a coarse 4-bit grid, with a few orange outliers left untouched."></canvas>
+      <figcaption>Move across the picture. Weights on the left are full precision; on the right they snap to a 4-bit grid. The orange ones are outliers that stay at full precision.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { background: var(--cobalt); color: var(--cobalt-ink); padding-block: clamp(40px, 6vw, 88px); overflow: hidden; }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .hi { font: 500 18px var(--head); opacity: 0.8; margin-bottom: 10px; }
+  h1 { font-size: clamp(44px, 6.4vw, 84px); line-height: 0.98; letter-spacing: -0.035em; }
+  .role { font-size: 19px; margin: 22px 0 6px; opacity: 0.9; }
+  .lede { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.4; max-width: 30ch; font-weight: 500; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .art { margin: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 5 / 4; border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); cursor: ew-resize; touch-action: pan-y; }
+  figcaption { font-size: 14px; opacity: 0.75; margin-top: 12px; max-width: 60ch; }
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    canvas { aspect-ratio: 4 / 3; }
+  }
+</style>
+
+<script is:inline>
+{
+  const cv = document.getElementById('quant');
+  const cx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const accent = '#ff7a59';
+
+  // Seeded random so the picture is the same on every visit.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+
+  const centres = [[0.28, 0.35], [0.66, 0.3], [0.45, 0.7], [0.8, 0.68]];
+  const pts = [];
+  for (let i = 0; i < 150; i++) {
+    const c = centres[i % centres.length];
+    pts.push({ x: c[0] + gauss() * 0.08, y: c[1] + gauss() * 0.08, ph: rnd() * 6.28, sp: 0.4 + rnd() * 0.6, out: false });
+  }
+  [[0.08, 0.12], [0.93, 0.1], [0.12, 0.9], [0.95, 0.92], [0.55, 0.06]].forEach(([x, y]) =>
+    pts.push({ x, y, ph: rnd() * 6.28, sp: 0.5, out: true })
+  );
+
+  let W = 0, H = 0, cut = 0.52, target = null;
+  const fit = () => {
+    const r = cv.getBoundingClientRect();
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = W * d; cv.height = H * d;
+    cx.setTransform(d, 0, 0, d, 0, 0);
+    if (still) draw(0);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(cv);
+
+  const move = (e) => { const r = cv.getBoundingClientRect(); target = Math.min(0.95, Math.max(0.05, (e.clientX - r.left) / r.width)); if (still) { cut = target; draw(0); } };
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerdown', move);
+  cv.addEventListener('pointerleave', () => { target = null; });
+
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  function draw(t) {
+    if (!W) return;
+    cx.clearRect(0, 0, W, H);
+    const step = Math.min(W, H) / 11;
+    const cutX = cut * W;
+
+    // 4-bit grid, only on the quantized side
+    cx.save();
+    cx.beginPath(); cx.rect(cutX, 0, W - cutX, H); cx.clip();
+    cx.strokeStyle = 'rgba(255,255,255,0.12)'; cx.lineWidth = 1;
+    for (let x = step / 2; x < W; x += step) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
+    for (let y = step / 2; y < H; y += step) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+    cx.restore();
+
+    const now = pts.map((p) => {
+      const x = (p.x + 0.015 * Math.sin(t * 0.0006 * p.sp + p.ph)) * W;
+      const y = (p.y + 0.015 * Math.cos(t * 0.0005 * p.sp + p.ph)) * H;
+      const qx = Math.round((x - step / 2) / step) * step + step / 2;
+      const qy = Math.round((y - step / 2) / step) * step + step / 2;
+      const k = p.out ? 0 : smooth(cutX - 30, cutX + 30, x);
+      return { x: x + (qx - x) * k, y: y + (qy - y) * k, k, out: p.out };
+    });
+
+    // Neighbour links on the full-precision side
+    cx.lineWidth = 1;
+    for (let i = 0; i < now.length; i++) for (let j = i + 1; j < now.length; j++) {
+      const a = now[i], b = now[j];
+      if (a.k > 0.5 || b.k > 0.5) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 70) { cx.strokeStyle = `rgba(255,255,255,${0.22 * (1 - d / 70)})`; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+    }
+
+    for (const p of now) {
+      const s = 4 + p.k * (step * 0.42 - 4);
+      cx.fillStyle = p.out ? accent : `rgba(255,255,255,${0.75 + 0.25 * p.k})`;
+      cx.beginPath();
+      if (cx.roundRect) cx.roundRect(p.x - s / 2, p.y - s / 2, s, s, (1 - p.k) * s / 2 + 2);
+      else cx.arc(p.x, p.y, s / 2, 0, 6.29);
+      cx.fill();
+      if (p.out) { cx.strokeStyle = 'rgba(255,122,89,0.45)'; cx.beginPath(); cx.arc(p.x, p.y, 10, 0, 6.29); cx.stroke(); }
+    }
+
+    // Divider and labels
+    cx.strokeStyle = 'rgba(255,255,255,0.7)'; cx.setLineDash([4, 6]);
+    cx.beginPath(); cx.moveTo(cutX, 0); cx.lineTo(cutX, H); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(cutX, H / 2, 9, 0, 6.29); cx.fill();
+    cx.fillStyle = '#2b3dff'; cx.font = '700 11px Inter, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('↔', cutX, H / 2 + 1);
+
+    cx.font = '600 13px Inter, sans-serif'; cx.textBaseline = 'top';
+    cx.fillStyle = 'rgba(255,255,255,0.85)';
+    if (cutX > 120) { cx.textAlign = 'right'; cx.fillText('16-bit', cutX - 12, 14); }
+    if (W - cutX > 120) { cx.textAlign = 'left'; cx.fillText('4-bit', cutX + 12, 14); }
+  }
+
+  if (!still) {
+    const loop = (t) => {
+      const auto = 0.52 + 0.2 * Math.sin(t * 0.00035);
+      cut += ((target ?? auto) - cut) * 0.08;
+      draw(t);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+}
+</script>

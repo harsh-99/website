@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+
+interface Props { title?: string; description?: string; current?: 'home' | 'blog'; math?: boolean }
+const { title, description = site.description, current, math = false } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const initials = site.name.split(' ').map((w) => w[0]).join('');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/rss.xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(site.photo, Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+    {site.links.x && <meta name="twitter:creator" content={'@' + site.links.x.split('/').pop()} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap"
+    />
+    {math && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />}
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/"><i>{initials}</i>{site.name}</a>
+        <nav aria-label="Main">
+          <a href="/#about">About</a>
+          <a href="/#research">Research</a>
+          <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>Writing</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="band" style="padding-block:32px">
+      <div class="wrap">
+        <span class="muted">© {new Date().getFullYear()} {site.name}</span>
+        <div class="links">
+          {site.links.x && <a href={site.links.x}>X</a>}
+          {site.links.linkedin && <a href={site.links.linkedin}>LinkedIn</a>}
+          {site.links.github && <a href={site.links.github}>GitHub</a>}
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
