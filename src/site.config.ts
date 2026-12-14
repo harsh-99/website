@@ -4,9 +4,17 @@ export const site = {
   name: 'Harsh Maheshwari',
   role: 'Senior Applied Scientist at Amazon',
   tagline: 'I make large models small and fast enough to run at the edge.',
+  // The homepage title and the text under it in Google results.
+  seoTitle: 'Harsh Maheshwari · Applied Scientist at Amazon · IIT Kharagpur',
   description:
-    'Harsh Maheshwari is an applied scientist working on efficient ML, model compression, computer vision and retrieval. Notes, papers and experiments.',
+    'Harsh Maheshwari is a Senior Applied Scientist at Amazon and an IIT Kharagpur (IIT KGP) alum, working on efficient ML, model compression, vision and retrieval.',
   location: 'Seattle',
+  employer: { name: 'Amazon', url: 'https://www.amazon.com' },
+  school: {
+    name: 'Indian Institute of Technology Kharagpur',
+    alternateName: ['IIT Kharagpur', 'IIT KGP'],
+    url: 'https://www.iitkgp.ac.in',
+  },
 
   photo: '/harsh.jpg',
   photoAlt: 'Harsh smiling in front of the Golden Gate Bridge',
@@ -22,8 +30,8 @@ export const site = {
 };
 
 export const about = [
-  "I'm a Senior Applied Scientist at Amazon, where I've worked since 2021. These days I'm on the edge AI team, working on model compression: making large models small and fast enough to run on-device without losing what makes them good.",
-  'Before that I led the science for an internal multi-agent analytics assistant, helped grow a GenAI assistant for Amazon sellers into an agentic platform, and shipped vision and language models for ads and retail. My roots are in computer vision, from domain-adaptive detection at CMU to video inpainting and medical imaging at IIT Kharagpur, where I graduated in 2021 as the Gold Medalist for Best All-Rounder of my batch.',
+  "I'm Harsh Maheshwari, a Senior Applied Scientist at Amazon, where I've worked since 2021. These days I'm on the edge AI team, working on model compression: making large models small and fast enough to run on-device without losing what makes them good.",
+  'Before that I led the science for an internal multi-agent analytics assistant, helped grow a GenAI assistant for Amazon sellers into an agentic platform, and shipped vision and language models for ads and retail. My roots are in computer vision, from domain-adaptive detection at CMU to video inpainting and medical imaging at IIT Kharagpur (IIT KGP), where I graduated in 2021 as the Gold Medalist for Best All-Rounder of my batch.',
   'I write here about experiments, papers I like and things I learn along the way.',
 ];
 

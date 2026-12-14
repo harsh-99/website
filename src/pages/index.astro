@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import PostList from '../components/PostList.astro';
 import { site, about, focus, experience, papers } from '../site.config';
 import { getPosts } from '../lib/posts';
+import { personGraph, jsonLd } from '../lib/schema';
 
 const latest = (await getPosts()).slice(0, 3);
 const L = site.links;
@@ -16,6 +17,7 @@ const reach = [
 ].filter(Boolean) as { k: string; href: string; label: string }[];
 ---
 <Base current="home">
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd(personGraph(Astro.site!))} />
   <Hero />
 
   <section id="about" class="band">

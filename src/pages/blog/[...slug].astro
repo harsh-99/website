@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
 import { getPosts, formatDate, readingTime, tagSlug, type Post } from '../../lib/posts';
+import { postSchema, jsonLd } from '../../lib/schema';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -17,7 +18,8 @@ const { Content } = await render(post);
 const { title, description, date, updated, tags } = post.data;
 const math = /\$/.test(post.body ?? '');
 ---
-<Base title={title} description={description} current="blog" math={math}>
+<Base title={title} description={description} current="blog" math={math} article={{ published: date, updated, tags }}>
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd(postSchema(post, Astro.site!))} />
   <article>
     <header class="band head">
       <div class="inner">
