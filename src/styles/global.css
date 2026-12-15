@@ -110,6 +110,9 @@ footer a:hover { color: var(--ink); }
 .prose pre { padding: 18px 20px; border-radius: 14px; font: 14.5px/1.6 var(--mono); border: 1px solid var(--line); }
 .prose :not(pre) > code { font: 0.88em var(--mono); background: var(--panel); padding: 2px 6px; border-radius: 6px; }
 .prose img { border-radius: 14px; }
+.prose figure { margin: 2em 0; }
+.prose figure img { display: block; margin-inline: auto; background: #fff; }
+.prose figcaption, .prose .caption { margin-top: 10px; font-size: 15px; color: var(--muted); text-align: center; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 16px; }
 .prose th, .prose td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
